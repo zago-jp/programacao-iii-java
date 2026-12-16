@@ -33,3 +33,6 @@ jobs:
           test "$(sql -N -e 'SELECT COUNT(*) FROM livro')" = 2
           titulos="$(sql -N -e 'SELECT titulo FROM livro ORDER BY titulo')"
           test "$titulos" = "$(printf '%s\n' 'Dom Casmurro' 'O Hobbit')"
+          mvn -B exec:java
+          test "$(sql -N -e 'SELECT COUNT(*) FROM livro')" = 2
+          test "$(sql -N -e 'SELECT titulo FROM livro ORDER BY titulo')" = "$titulos"

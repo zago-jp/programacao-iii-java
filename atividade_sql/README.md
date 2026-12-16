@@ -1,6 +1,6 @@
 # Cadastro de livros com Java e MySQL
 
-O [programa de console](Main.java) insere *Dom Casmurro* e *O Hobbit* e lista todos os livros da tabela. Cada execução acrescenta os dois registros. O acesso ao banco fica em [LivroDAO.java](LivroDAO.java), que usa JDBC e parâmetros no comando de inserção.
+O [programa de console](Main.java) insere *Dom Casmurro* e *O Hobbit* e lista todos os livros da tabela. Na segunda execução sequencial, exemplos com o mesmo título, autor e ano são preservados. A carga roda em uma transação. Essa verificação é específica da demonstração e não garante exclusão mútua entre importações concorrentes. O cadastro normal ainda admite exemplares. O acesso ao banco fica em [LivroDAO.java](LivroDAO.java), que usa JDBC e parâmetros no comando de inserção.
 
 ## Preparar o banco
 

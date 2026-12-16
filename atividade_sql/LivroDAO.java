@@ -4,7 +4,7 @@ import java.util.List;
 
 public class LivroDAO {
 
-    public void inserir(Livro livro) throws Exception {
+    public void inserir(Livro livro) throws SQLException {
 
         String sql = "INSERT INTO livro (titulo, autor, ano) VALUES (?, ?, ?)";
 
@@ -19,7 +19,34 @@ public class LivroDAO {
         }
     }
 
-    public List<Livro> listar() throws Exception {
+    // A demonstração pode ser repetida sem limitar o cadastro de exemplares reais.
+    public void inserirExemplos(List<Livro> livros) throws SQLException {
+        String sql = "INSERT INTO livro (titulo, autor, ano) SELECT ?, ?, ? FROM DUAL "
+                   + "WHERE NOT EXISTS (SELECT 1 FROM livro WHERE titulo=? AND autor=? AND ano=?)";
+        try (Connection conn = Conexao.conectar()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                for (Livro livro : livros) {
+                    for (int inicio : new int[] {1, 4}) {
+                        stmt.setString(inicio, livro.getTitulo());
+                        stmt.setString(inicio + 1, livro.getAutor());
+                        stmt.setInt(inicio + 2, livro.getAno());
+                    }
+                    stmt.executeUpdate();
+                }
+                conn.commit();
+            } catch (SQLException erro) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollback) {
+                    erro.addSuppressed(rollback);
+                }
+                throw erro;
+            }
+        }
+    }
+
+    public List<Livro> listar() throws SQLException {
 
         List<Livro> lista = new ArrayList<>();
 
